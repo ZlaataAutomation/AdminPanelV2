@@ -33,6 +33,7 @@ public class PageObjectManager {
    private ProductAccessories_Page accessories;
    private ClassificationCategory_Page category;
    private ClassificationCollection_Page collection;
+   private My_Order_Flow orderflow;
 
    
     public PageObjectManager(WebDriver driver) {
@@ -129,6 +130,9 @@ public class PageObjectManager {
 	public ClassificationCollection_Page getClassificationCollection_Page() {
 		return (collection == null) ? collection = new ClassificationCollection_Page(driver) : collection;
 	}
-
+	public My_Order_Flow getMy_Order_Flow() {
+		return (orderflow == null) ? orderflow = new My_Order_Flow(driver) : orderflow;
+	}
+	
 	
 }
