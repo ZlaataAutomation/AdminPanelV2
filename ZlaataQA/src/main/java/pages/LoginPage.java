@@ -34,7 +34,7 @@ public final class LoginPage extends LoginObjRepository {
 //				click(submit);
 		handleAccessCodeIfPresentFast();
 //		popup();
-		closeDebugBarIfPresent();
+//		closeDebugBarIfPresent();
 		
     }
 
@@ -88,7 +88,7 @@ public final class LoginPage extends LoginObjRepository {
 
         try {
             List<WebElement> accessCodeInput = driver.findElements(
-                    By.xpath("//input[@id='access_code']")
+                    By.xpath("//input[@id='gateCode']")
             );
 
             // 🔹 Instant check – if not present, skip
@@ -111,7 +111,7 @@ public final class LoginPage extends LoginObjRepository {
                 // Click submit
                 // Click submit
                 WebElement submitBtn = driver.findElement(
-                        By.xpath("//form[contains(@action,'accessCheckProcess')]//button")
+                        By.xpath("//span[contains(@class,'gate__submit-label') and normalize-space()='Continue']")
                 );
 
                 ((JavascriptExecutor) driver)

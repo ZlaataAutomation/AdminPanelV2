@@ -17,7 +17,7 @@ import objectRepo.Product_Archive_ObjRepo;
 import objectRepo.WareHouse_ObjRepo;
 import utils.Common;
 
-public class ProductArchive_Page extends My_Order_Flow_ObjRepo {
+public class ProductArchive_Page extends Product_Archive_ObjRepo {
 	
 	public ProductArchive_Page(WebDriver driver) 
 	{

@@ -16,27 +16,27 @@ public class My_Order_Flow_StepDef {
 //TC-01	
 
 		@Given("User places an order successfully")
-		public void user_places_an_order_successfully() {
-		    
+		public void user_places_an_order_successfully() throws Exception {
+	//		orderflow.user_places_an_order_successfully();
 		}
 
 		@Then("Order status is updated to Placed, Shipped, and Delivered, verify the corresponding status labels.")
-		public void order_status_is_updated_to_placed_shipped_and_delivered_verify_the_corresponding_status_labels() {
-		    
+		public void order_status_is_updated_to_placed_shipped_and_delivered_verify_the_corresponding_status_labels() throws InterruptedException {
+		    orderflow.verifyPlacedToDeleveredAllLabel();
 		}
 
 //TC-02
 
 		@Given("Order status is updated to pending, verify the corresponding status labels.")
-		public void order_status_is_updated_to_pending_verify_the_corresponding_status_labels() {
-			
+		public void order_status_is_updated_to_pending_verify_the_corresponding_status_labels() throws InterruptedException {
+			orderflow.verifyPendingOrder();
 		}
 
 //TC-03
 
 		@Given("User exchanges a product successfully")
-		public void user_exchanges_a_product_successfully() {
-
+		public void user_exchanges_a_product_successfully() throws InterruptedException {
+orderflow.verifyexchangeOrderFlow();
 		}
 
 		@Then("After admin changes the status to Exchange Order Shipped and later to Exchange Order Delivered, respective status labels should be displayed.")
