@@ -1572,6 +1572,11 @@ public class My_Order_Flow extends My_Order_Flow_ObjRepo {
 			    	System.out.println(GREEN + "✅ Courier Provider set to Manual" + RESET);
 			    	System.out.println(GREEN + "✅ Shipment Status set to 'Order Accept'" + RESET);
 
+			    	Common.waitForElement(2);
+			    	wait.until(ExpectedConditions.elementToBeClickable(
+			    		    By.xpath("//a[contains(@class,'order-tracking__action') and contains(normalize-space(.),'Update Status')]")
+			    		)).click();
+
 			    	 Common.waitForElement(2);
 					    WebElement selectStatus = wait.until(ExpectedConditions.visibilityOfElementLocated(
 					    	    By.id("order_status")));
@@ -1825,6 +1830,305 @@ public class My_Order_Flow extends My_Order_Flow_ObjRepo {
 			    System.out.println(line);
 			}
 			
+			
+			//Return Flow User
+			public void orderReturnForUserSide() {
+				
+				 String CYAN = "\u001B[36m";
+				    String YELLOW = "\u001B[33m";
+				    String GREEN = "\u001B[32m";
+				    String RED = "\u001B[31m";
+				    String RESET = "\u001B[0m";
+				    String line = "──────────────────────────────────────────────────────────────";
+
+				    System.out.println(CYAN + line + RESET);
+				    System.out.println(GREEN + "🚀 Starting Order Return Flow..." + RESET);
+				    System.out.println(CYAN + line + RESET);
+
+				    
+				    Common.waitForElement(3);
+				   // Click Return button
+				    WebElement returnButton = wait.until(ExpectedConditions.elementToBeClickable(By.xpath("(//button[normalize-space()='return'])[1]")));
+				    if (returnButton.isDisplayed()) {
+				        System.out.println(" Return  Button: Displayed ✅");
+				        returnButton.click();
+				        System.out.println(GREEN + "🛑 Clicked Return Order button" + RESET);
+				    }
+				    
+				    // Select Return reason
+				    Common.waitForElement(2);
+				    wait.until(ExpectedConditions.elementToBeClickable(returnReason));
+				    waitFor(returnReason);
+					click(returnReason);
+				    System.out.println(GREEN + "📌 Selected Return Reason: " + returnReason + RESET);
+				    
+				    Common.waitForElement(1);
+				    String imagePath = System.getProperty("user.dir") + "/src/test/resources/images/Review.jpg";
+
+				    WebElement uploadImage = wait.until(ExpectedConditions.presenceOfElementLocated(
+				        By.id("return_flow_image_upload")
+				    ));
+
+				    uploadImage.sendKeys(imagePath);
+
+				    System.out.println(GREEN + "✅ Image uploaded successfully" + RESET);
+
+				    // 3 Click Continue / Confirm Cancel
+				    Common.waitForElement(1);
+				    wait.until(ExpectedConditions.elementToBeClickable(continueReturnBtn));
+				    waitFor(continueReturnBtn);
+					click(continueReturnBtn);
+				    System.out.println(GREEN + "✅ Clicked Continue button" + RESET);
+				    
+				    Common.waitForElement(2);
+				    wait.until(ExpectedConditions.elementToBeClickable(confirmReturnBtn));
+				    waitFor(confirmReturnBtn);
+					click(confirmReturnBtn);
+				    System.out.println(GREEN + "✅ Clicked Confirm Return  button" + RESET);
+				    
+				    Common.waitForElement(2);
+				    wait.until(ExpectedConditions.elementToBeClickable(lastconfirmReturnBtn));
+				    waitFor(lastconfirmReturnBtn);
+					click(lastconfirmReturnBtn);
+				    System.out.println(GREEN + "✅ Clicked Confirm Return  button" + RESET);
+				    
+				    Common.waitForElement(2);
+				    WebElement returnMsg = driver.findElement(By.xpath("//h1[normalize-space()='Return Request Submitted']"));
+				    Assert.assertTrue("Return success message not displayed!", returnMsg.isDisplayed());
+				    
+				    System.out.println("✅ Return was successful — message verified.");
+				    Common.waitForElement(2);
+				    wait.until(ExpectedConditions.elementToBeClickable(viewOrderDetails));
+			        click(viewOrderDetails);
+			        System.out.println(GREEN + "🧾 Clicked View Order Details" + RESET);
+						  
+			}
+			
+			String totalPriceRefund;
+			String transactionId;
+			public void orderReturnRequestAcceptByAdmin() {
+			    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+				 String GREEN = "\u001B[32m";
+				    String YELLOW = "\u001B[33m";
+				    String RED = "\u001B[31m";
+				    String RESET = "\u001B[0m";
+				    String line = "──────────────────────────────────────────────────────────────";
+
+				    System.out.println(line);
+				    System.out.println(GREEN + "🚚 Accepting Exchange Request for Order ID: " + orderId + RESET);
+				    System.out.println(line);
+
+				    driver.get(FileReaderManager.getInstance().getConfigReader().getApplicationAdminUrl());
+				    Common.waitForElement(2);
+				    navigatetoAllOrdersection();
+				    
+					System.out.println("Redirect to All Order Page");
+					Common.waitForElement(2);
+					wait.until(ExpectedConditions.elementToBeClickable(
+						    By.xpath("//a[contains(@href,'return-order') and contains(@class,'tab-item') and normalize-space()='Returned']")
+						)).click();
+					
+				    // ✅ Go to order search box and search order ID
+					Common.waitForElement(2);
+//				    wait.until(ExpectedConditions.elementToBeClickable(orderIdbtn));
+//				    waitFor(orderIdbtn);
+//					click(orderIdbtn);
+//					 Common.waitForElement(1);
+					wait.until(ExpectedConditions.elementToBeClickable(orderSearchBox));
+				    Common.waitForElement(1);
+					waitFor(orderSearchBox);
+					click(orderSearchBox);
+
+				    orderSearchBox.clear();
+				    orderSearchBox.sendKeys(orderId);
+				    Common.waitForElement(4);
+//				    orderSearchBox.sendKeys(Keys.ENTER);
+//				    Common.waitForElement(2);
+
+				    // ✅ Verify order is displayed
+				    try {
+				        WebElement orderRow = wait.until(ExpectedConditions.visibilityOfElementLocated(
+				                By.xpath("//tr[.//td//span[normalize-space()='" + orderId + "']]")));
+
+				        // Verify Order ID
+				        String actualOrderId = orderRow.findElement(
+				                By.xpath(".//td[1]//span[normalize-space()='" + orderId + "']"))
+				                .getText().trim();
+
+				        if (actualOrderId.equals(orderId)) {
+				            System.out.println(GREEN + "✅ Order ID matched: " + actualOrderId + RESET);
+				        } else {
+				            System.out.println(RED + "❌ Order ID mismatch!" + RESET);
+				            return;
+				        }
+
+				    } catch (TimeoutException e) {
+				        System.out.println(RED + "❌ Order not found! Stopping execution." + RESET);
+				        return;
+				    }
+				    
+				    
+				    // 3. Click the first three-dots menu
+				    WebElement firstThreeDots = wait.until(
+				            ExpectedConditions.elementToBeClickable(
+				                    By.xpath("(//i[contains(@class,'bi-three-dots-vertical')])[1]")
+				            )
+				    );
+
+				    firstThreeDots.click();
+
+				    Common.waitForElement(2);
+
+				    // 4. Click Preview
+				    WebElement preview = wait.until(
+				            ExpectedConditions.elementToBeClickable(
+				                    By.xpath("//div[@class='dropdown-menu actions-dropdown-menu dropdown-menu-right dropdown_button_wrapper show']//a[1]")
+				            )
+				    );
+
+				    preview.click();
+				    Common.waitForElement(2);
+				    
+				    
+				        
+				        
+				        
+
+				    wait.until(ExpectedConditions.elementToBeClickable(
+			    		    By.xpath("//button[@id='headerAssignCourierBtn' and contains(.,'Assign Courier Partner')]")
+			    		)).click();
+			    	Common.waitForElement(2);
+			    	WebElement courierDropdown = wait.until(ExpectedConditions.visibilityOfElementLocated(
+			    	        By.id("courier_provider_id")));
+
+			    	waitFor(courierDropdown);
+
+			    	Select courierSelect = new Select(courierDropdown);
+			    	courierSelect.selectByVisibleText("Manual");
+
+			    	// Close the dropdown
+			    	courierDropdown.click();
+			    	Common.waitForElement(2);
+			    	wait.until(ExpectedConditions.elementToBeClickable(
+			    		    By.xpath("//button[@id='assignStatusBtn' and normalize-space()='Assign Courier Partner']")
+			    		)).click();
+			    	System.out.println(GREEN + "✅ Courier Provider set to Manual" + RESET);
+			    	System.out.println(GREEN + "✅ Shipment Status set to 'Order Accept'" + RESET);
+			    	Common.waitForElement(2);
+			    	wait.until(ExpectedConditions.elementToBeClickable(
+			    		    By.xpath("//a[contains(@class,'order-tracking__action') and contains(normalize-space(.),'Update Status')]")
+			    		)).click();
+
+			    	 Common.waitForElement(2);
+					    WebElement selectStatus = wait.until(ExpectedConditions.visibilityOfElementLocated(
+					    	    By.id("order_status")));
+					    waitFor(selectStatus);
+						click(selectStatus);
+
+					    	Select statusSelect = new Select(selectStatus);
+					    	statusSelect.selectByVisibleText("Pickup Expected");
+					    	// Close the Dropdown
+					    	selectStatus.click();
+					    	
+					    	System.out.println(GREEN + "✅ Select Status  to Pickup Expected" + RESET);
+					    	Common.waitForElement(2);
+							wait.until(ExpectedConditions.elementToBeClickable(
+								    By.xpath("//button[@id='updateStatusConfirmBtn' and normalize-space()='Confirm']")
+								)).click();
+							
+							Common.waitForElement(3);
+						    wait.until(ExpectedConditions.elementToBeClickable(
+						    	    By.xpath("//a[contains(@class,'order-tracking__action') and normalize-space()='Update Status']")
+						    	)).click();
+
+						    Common.waitForElement(2);
+						    WebElement selectStatus1 = wait.until(ExpectedConditions.visibilityOfElementLocated(
+						    	    By.id("order_status")));
+						    waitFor(selectStatus1);
+							click(selectStatus1);
+
+						    	Select statusSelect1 = new Select(selectStatus1);
+						    	statusSelect1.selectByVisibleText("Refund Initiated");
+						    	// Close the Dropdown
+						    	selectStatus1.click();
+						    	
+						    	System.out.println(GREEN + "✅ Select Status  to Refund Initiated" + RESET);
+						    	Common.waitForElement(2);
+								wait.until(ExpectedConditions.elementToBeClickable(
+									    By.xpath("//button[@id='updateStatusConfirmBtn' and normalize-space()='Confirm']")
+									)).click();
+								Common.waitForElement(2);
+
+								 // Expected Total Discount Price
+								 totalPriceRefund = driver.findElement(By.xpath(
+									    "//div[contains(@class,'material_wrapper')][.//p[normalize-space()='Total Price']]//p[contains(@class,'modal_para_dark')]"
+									)).getText().trim();
+							    
+								WebElement refundMsg = wait.until(ExpectedConditions.visibilityOfElementLocated(
+									    By.xpath("//p[contains(@class,'product_delivery_success') and normalize-space()='Refund Credited']")
+									));
+
+									Assert.assertTrue("Refund Credited label is not displayed!", refundMsg.isDisplayed());
+
+									System.out.println(GREEN + "✅ Refund Credited label verified successfully!" + RESET);
+									
+									 transactionId = wait.until(ExpectedConditions.visibilityOfElementLocated(
+										    By.xpath("//div[contains(@class,'material_wrapper')][.//p[normalize-space()='Refund Transaction Id']]//p[contains(@class,'card_coupon_code')]")
+										)).getText().trim();
+
+										System.out.println(GREEN + "✅ Refund Transaction ID: " + transactionId + RESET);
+										 System.out.println(GREEN + "🎉 Refund Initiated Successfully!" + RESET);
+										    System.out.println(line);
+										    
+										    System.out.println(line);
+										    System.out.println(YELLOW + "🔢 Refund Reference No: " + transactionId + RESET);
+										    System.out.println(YELLOW + "🪙 Total Amount: " + totalPriceRefund + RESET);
+										    System.out.println(line);
+				    
+				    
+				 	
+			}
+			public void verifyRefundDetailsAndAmount() {
+
+			    String GREEN = "\u001B[32m";
+			    String RED = "\u001B[31m";
+			    String RESET = "\u001B[0m";
+
+			    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+			    WebElement refundCard = wait.until(ExpectedConditions.visibilityOfElementLocated(
+			            By.cssSelector("div.refund_status_card")
+			    ));
+
+			    // Verify Refund Amount
+			    String actualRefundAmount = refundCard.findElement(
+			            By.xpath(".//div[dt[normalize-space()='Refund Amount']]/dd")
+			    ).getText().replaceAll("[^0-9]", "").trim();
+
+			    String expectedAmount = totalPriceRefund.replaceAll("[^0-9]", "").trim();
+
+			    if (actualRefundAmount.equals(expectedAmount)) {
+			        System.out.println(GREEN + "✅ Refund Amount Matched: ₹" + actualRefundAmount + RESET);
+			    } else {
+			        throw new AssertionError(RED + "❌ Refund Amount Mismatch! Expected: ₹"
+			                + expectedAmount + " | Actual: ₹" + actualRefundAmount + RESET);
+			    }
+
+			    // Verify Refund Transaction ID
+			    String actualTransactionId = refundCard.findElement(
+			            By.xpath(".//div[dt[normalize-space()='Refund ID']]/dd")
+			    ).getText().trim();
+
+			    if (actualTransactionId.equals(transactionId.trim())) {
+			        System.out.println(GREEN + "✅ Refund Transaction ID Matched: "
+			                + actualTransactionId + RESET);
+			    } else {
+			        throw new AssertionError(RED + "❌ Refund Transaction ID Mismatch! Expected: "
+			                + transactionId + " | Actual: " + actualTransactionId + RESET);
+			    }
+			}
+			
 //TC-01	
 			public void verifyPlacedToDeleveredAllLabel() throws InterruptedException {
 				
@@ -1890,7 +2194,32 @@ public class My_Order_Flow extends My_Order_Flow_ObjRepo {
 				verifyOrderLabelforExchange("Exchange Delivered");
 			}
 	
-	
+//TC04 Verify Order Return Flow 
+			public void verifyOrderReturnFlow() throws InterruptedException {
+				
+				addProductToCartAndPlacedTheOrder();
+				
+				updateOrderStatusToShipped();
+				
+				orderStatusShippedToDelivered();
+				
+				openUserApp();
+				
+				orderReturnForUserSide();
+				
+				verifyOrderLabel("Return Requested");
+				
+				orderReturnRequestAcceptByAdmin();
+				
+				openUserApp();
+				
+				verifyOrderLabel("Refund Credited");
+				
+				verifyRefundDetailsAndAmount();
+				
+				
+				
+			}
 			
 			
 			
