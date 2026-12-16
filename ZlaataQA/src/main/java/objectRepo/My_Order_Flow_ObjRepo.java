@@ -132,6 +132,23 @@ public abstract class My_Order_Flow_ObjRepo extends BasePage {
 	    protected WebElement selectReason;
 	 
 	 @FindBy(xpath="//button[contains(@class,'order_return_continue_btn')]")
+	    protected WebElement continueexchaneBtn;
+	 
+	 @FindBy(xpath="//button[contains(@class,'order_return_flow_continue_btn')]")
 	    protected WebElement continueReturnBtn;
-	    
+	 
+	 
+	 @FindBy(xpath="(//label[normalize-space()='Wrong size/color received'])[1]")
+	    protected WebElement returnReason;
+	 
+			 @FindBy(xpath="(//label[normalize-space()='Replacement or exchange already arranged'])[1]")
+			    protected WebElement cancelreturnReason;
+			 
+	 @FindBy(xpath="(//button[contains(@class,'Cls_ReturnCheckoutContinue') and .//span[normalize-space()='Continue']])[1]")
+	    protected WebElement confirmReturnBtn;
+	 
+	 @FindBy(xpath="(//button[contains(@class,'Cls_ReturnCheckoutConfirm') and .//span[normalize-space()='Confirm Return']])[1]")
+	    protected WebElement lastconfirmReturnBtn;
+	
+	 
 }
